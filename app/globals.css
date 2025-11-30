@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes waveform {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1.5);
+  }
+  75% {
+    transform: scaleY(0.7);
+  }
+}
+
+.waveform-bar {
+  animation: waveform 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes spinner-pulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scaleY(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.spinner-loader {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  animation: spin 1.2s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 4px;
+  background-color: #f8f8f8;
+  border-radius: 0.5px;
+  transform-origin: 50% 0;
+  margin-left: -0.5px;
+  animation: spinner-pulse 1.2s ease-in-out infinite;
+}
