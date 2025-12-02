@@ -11,3 +11,5 @@ console.log('Please create PNG icons from public/icon.svg:');
 console.log('- icon-192x192.png (192x192 pixels)');
 console.log('- icon-512x512.png (512x512 pixels)');
 console.log('You can use an online SVG to PNG converter or image editing software.');
+
+
