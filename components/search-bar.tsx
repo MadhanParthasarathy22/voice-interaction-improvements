@@ -28,20 +28,8 @@ export function SearchBar({ placeholder = "Search", className }: SearchBarProps)
   const [inputValue, setInputValue] = useState("");
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [animationPhase, setAnimationPhase] = useState<AnimationPhase>("idle");
-  const [debugInfo, setDebugInfo] = useState({
-    currentMouseX: 0,
-    currentMouseY: 0,
-    waveformX: 0,
-    waveformY: 0,
-    showWaveform: false,
-    isFocused: false,
-    lastRefX: 0,
-    lastRefY: 0,
-    eventCount: 0,
-  });
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastMousePositionRef = useRef({ x: 0, y: 0 });
-  const eventCountRef = useRef(0);
 
   function handleMouseDown(e: React.MouseEvent) {
     // Capture mouse position on click
@@ -59,13 +47,6 @@ export function SearchBar({ placeholder = "Search", className }: SearchBarProps)
     setShowWaveform(true);
     // Use the last known mouse position (from click) or current position
     setMousePosition(lastMousePositionRef.current);
-    setDebugInfo(prev => ({
-      ...prev,
-      showWaveform: true,
-      isFocused: true,
-      waveformX: lastMousePositionRef.current.x,
-      waveformY: lastMousePositionRef.current.y,
-    }));
   }
 
   function handleBlur() {
@@ -73,11 +54,6 @@ export function SearchBar({ placeholder = "Search", className }: SearchBarProps)
     if (!inputValue) {
       setShowWaveform(false);
     }
-    setDebugInfo(prev => ({
-      ...prev,
-      isFocused: false,
-      showWaveform: !inputValue ? false : prev.showWaveform,
-    }));
   }
 
   function handleInputChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -173,37 +149,16 @@ export function SearchBar({ placeholder = "Search", className }: SearchBarProps)
     }
   }, [inputValue]);
 
-  // Sync debug info with state changes
-  useEffect(() => {
-    setDebugInfo(prev => ({
-      ...prev,
-      waveformX: mousePosition.x,
-      waveformY: mousePosition.y,
-      showWaveform,
-      isFocused,
-      lastRefX: lastMousePositionRef.current.x,
-      lastRefY: lastMousePositionRef.current.y,
-    }));
-  }, [mousePosition.x, mousePosition.y, showWaveform, isFocused]);
-
   useEffect(() => {
     let rafId: number;
     
     function handleMouseMove(e: MouseEvent) {
-      eventCountRef.current += 1;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         const newPosition = { x: e.clientX, y: e.clientY };
         lastMousePositionRef.current = newPosition;
         // Always update mouse position state so waveform can follow
         setMousePosition(newPosition);
-        // Update debug info with current event
-        setDebugInfo(prev => ({
-          ...prev,
-          currentMouseX: e.clientX,
-          currentMouseY: e.clientY,
-          eventCount: eventCountRef.current,
-        }));
       });
     }
 
@@ -217,59 +172,6 @@ export function SearchBar({ placeholder = "Search", className }: SearchBarProps)
 
   return (
     <>
-      {/* Debug HUD */}
-      <div className="fixed bottom-4 left-4 bg-black/90 text-white text-xs font-mono p-3 rounded-lg z-50 min-w-[300px]">
-        <div className="font-bold mb-2 text-yellow-400">DEBUG HUD</div>
-        <div className="space-y-1">
-          <div>
-            <span className="text-gray-400">Mouse Event:</span>{" "}
-            <span className="text-green-400">
-              ({debugInfo.currentMouseX}, {debugInfo.currentMouseY})
-            </span>
-          </div>
-          <div>
-            <span className="text-gray-400">Waveform Position:</span>{" "}
-            <span className="text-blue-400">
-              ({debugInfo.waveformX}, {debugInfo.waveformY})
-            </span>
-          </div>
-          <div>
-            <span className="text-gray-400">Last Ref:</span>{" "}
-            <span className="text-purple-400">
-              ({debugInfo.lastRefX}, {debugInfo.lastRefY})
-            </span>
-          </div>
-          <div>
-            <span className="text-gray-400">showWaveform:</span>{" "}
-            <span className={debugInfo.showWaveform ? "text-green-400" : "text-red-400"}>
-              {String(debugInfo.showWaveform)}
-            </span>
-          </div>
-          <div>
-            <span className="text-gray-400">isFocused:</span>{" "}
-            <span className={debugInfo.isFocused ? "text-green-400" : "text-red-400"}>
-              {String(debugInfo.isFocused)}
-            </span>
-          </div>
-          <div>
-            <span className="text-gray-400">Events:</span>{" "}
-            <span className="text-cyan-400">{debugInfo.eventCount}</span>
-          </div>
-          <div>
-            <span className="text-gray-400">Input Value:</span>{" "}
-            <span className="text-yellow-300">"{inputValue}"</span>
-          </div>
-          <div className="mt-2 pt-2 border-t border-gray-700">
-            <span className="text-gray-400">Computed Style:</span>
-            <div className="text-xs mt-1">
-              left: {mousePosition.x}px
-              <br />
-              top: {mousePosition.y}px
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div className="flex flex-col items-center w-full">
         <div 
           className={`bg-[#e3e3e3] hover:bg-[#d8d8d8] transition-colors duration-200 min-h-[44px] overflow-clip rounded-[16px] w-full max-w-[400px] relative flex items-center px-[17px] py-[12px] cursor-text ${className}`} 
